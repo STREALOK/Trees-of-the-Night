@@ -2,6 +2,12 @@
 
 A sentient tree species with organic, crystalline ships, glowing in the dark. They are slow to anger and hard to move: they answer what comes too close, hold their ground, and grow back what they lose.
 
+## New on 28 Nov 2026
+- A new, small starter: the Seedling (8 blocks, no shield bubble). The Sapling still grows in the groves.
+- Every engine also turns its ship; thrust x5, the big ones x10.
+- New designs: the Weeping Willow, Twin Bough, Terrace Grove and Root Ball, and the Ring Grove and Moon Wheel stations.
+- A clearer thumbnail.
+
 ## What it adds
 - A new faction with its own shapes and blocks: braided trunks, crystal crowns, shield domes, and bioluminescent weapons in acid, cyan, magenta and violet.
 - A full armoury: rapid Dew Repeaters, Pollen Bursts, Aurora Ribbons that snake through space, the three-stage Mandala Bloom, Spore Missiles that root on a hull and keep stinging, Firefly swarms, Puffball mines, Moth Hives, grapples that pull and hold, and the Heartwood Lance, a beam the length of the ship.
