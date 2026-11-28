@@ -16,7 +16,7 @@ Stands on its own; pairs with Brutalisk, the faction that hunts them. Overwrites
 Made by Rook, with Claudia.
 
 ## Install
-Or copy the `Trees of the Night` folder of this repository into `%USERPROFILE%\Saved Games\Reassembly\mods\` and switch it on in the game's Mods screen.
+Copy the `Trees of the Night` folder of this repository into `%USERPROFILE%\Saved Games\Reassembly\mods\` and switch it on in the game's Mods screen.
 
 ## Licence
 Code (the `.lua` files and any C++ source) is under the GNU Affero General Public License v3.0 (`LICENSE`); art and text (pictures, this README) are under Creative Commons Attribution-ShareAlike 4.0 (`LICENSES/CC-BY-SA-4.0.txt`).
