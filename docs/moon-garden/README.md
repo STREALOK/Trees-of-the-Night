@@ -37,6 +37,14 @@ Run `node docs/moon-garden/check.mjs` from the repository root with Node.js 18 o
 
 The game still needs to load the files and test steering under damage, launcher behavior, shield recovery, AI selection and frame time with multiple Clockflowers firing. No new block, faction, region or save mechanic is required.
 
+## Whole fleet
+
+Run `node docs/moon-garden/check.mjs --fleet` to include the older hulls. The eight Moon Garden ships keep their original limits. Older coordinates have three decimal places and angles have four. The fleet check allows those hulls 0.0015 units of penetration from rounding, port gaps under 0.002 units and angle differences under 0.0001 radians. It also recognizes paired weapon sockets.
+
+The original Sapling had a Light Shard cutting into both branches. Sap Tapper and Pollen Barge had Answer Thorns cutting into neighboring parts. Moving five blocks to free core sockets clears all eight overlaps while keeping the same parts and command settings. Check turret coverage and handling in Sandbox, especially when the Pollen Barge loses its nose.
+
+The 34 ships contain 990 block placements and 85 exits. Fourteen straight sweeps graze their own launcher’s parent on **Brood Grove** and **Elder Grove**. Both drone types carry `NOCLIP_ALLY`. The report marks these for review. Fire both ships in Sandbox and watch all six and eight combs respectively for drones stuck at launch. Other blocked exits fail the check.
+
 ## Credits and licence
 
 Trees of the Night by Rook with Claudia. The Moon Garden plate uses their block shapes and palette. [Code and blueprints](../../LICENSE) use AGPL v3.0. [Art and text](../../LICENSES/CC-BY-SA-4.0.txt) use CC BY-SA 4.0.

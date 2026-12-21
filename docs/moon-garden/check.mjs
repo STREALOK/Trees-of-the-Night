@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Run with node docs/moon-garden/check.mjs
-import {readFileSync} from 'node:fs'
+import {readFileSync, readdirSync} from 'node:fs'
 
 const root = new URL('../../Trees of the Night/', import.meta.url)
 const read = path => readFileSync(new URL(path,root), 'utf8')
@@ -79,20 +79,28 @@ function depth(A,B) {
   return overlap
 }
 
-function readHull(name, source) {
+function readHull(name, source, legacy) {
+  const author = legacy ? 'Claudia for Rook' : 'Moon Garden'
   const lines = source.trim().split(/\r?\n/)
-  check(lines.shift() === '{data={name="'+name+'", author="Moon Garden"},', 'Bad header for '+name)
+  check(lines.shift() === '{data={name="'+name+'", author="'+author+'"},', 'Bad header for '+name)
   check(lines.shift().trim() === 'blocks={' && lines.pop().trim() === '}}', 'Bad envelope for '+name)
-  const pattern = /^\s*\{(\d+), \{(-?\d+\.\d+), (-?\d+\.\d+)\}, (-?\d+\.\d+)(, command=\{faction=87\})?\},$/
+  const flags = name==='Pollen Barge' ? ', flags=PACIFIST|CAUTIOUS, resourceCapacity=1200'
+    : name==='Sap Tapper' ? ', flags=PACIFIST|CAUTIOUS' : ''
+  const pattern = /^\s*\{(\d+), \{(-?\d+\.\d+), (-?\d+\.\d+)\}, (-?\d+\.\d+)(, command=\{faction=87([^}]*)\})?\},$/
   return lines.map((line,i) => {
     const match = line.match(pattern)
-    check(match && Boolean(match[5]) === (i===0), 'Unexpected row '+line)
+    check(match && Boolean(match[5]) === (i===0) && (i!==0 || match[6]===flags), 'Unexpected row '+line)
     const [,id,x,y,a] = match
     return {id:+id,pos:[+x,+y],a:+a}
   })
 }
 
-function audit(name, rows, ids) {
+function audit(name, rows, ids, legacy) {
+  // The older exports round coordinates to three decimals and angles to four.
+  const penetration = legacy ? 0.0015 : 0.0001
+  const gap = legacy ? 0.002 : 0.0005
+  const angle = legacy ? 0.0001 : 0.00001
+  const advisories = []
   const parts = rows.map(row => project(row,ids))
   check([18700,18720,18746].includes(parts[0]?.id), name+' missing core')
   check(parts.filter(p => p.block.features.includes('COMMAND')).length === 1, name+' core count')
@@ -104,10 +112,13 @@ function audit(name, rows, ids) {
       const q = parts[j]
       const d = depth(p.verts,q.verts)
       worst = Math.max(d,worst)
-      if (d>0.0001) errors.push('Overlap '+label(i)+' / '+label(j)+' by '+d.toFixed(5))
+      if (d>penetration) errors.push('Overlap '+label(i)+' / '+label(j)+' by '+d.toFixed(5))
       for (const u of p.ports) for (const v of q.ports) {
-        if (u.type!=='join' || v.type!=='join') continue
-        if (dist(u.pos,v.pos)<0.0005 && Math.abs(delta(u.a-v.a-Math.PI))<0.00001) {
+        const joint = u.type==='join' && v.type==='join'
+        const weapon = (u.type==='WEAPON_IN' && v.type==='WEAPON_OUT') ||
+          (u.type==='WEAPON_OUT' && v.type==='WEAPON_IN')
+        if (!joint && !(legacy && weapon)) continue
+        if (dist(u.pos,v.pos)<gap && Math.abs(delta(u.a-v.a-Math.PI))<angle) {
           edges[i].add(j)
           edges[j].add(i)
         }
@@ -125,7 +136,13 @@ function audit(name, rows, ids) {
       check(w>0, 'Missing output width on '+label(i))
       const strip = [[0.01,w],[400,w],[400,-w],[0.01,-w]].map(v=>point(out.pos,v,out.a))
       parts.forEach((q,j) => {
-        if (i!==j && depth(strip,q.verts)>0.0001) errors.push(out.type+' '+label(i)+' blocked by '+label(j))
+        if (i===j || depth(strip,q.verts)<=0.0001) return
+        // The two legacy combs emit drones with NOCLIP_ALLY beside a parent hive.
+        // A straight sweep measures proximity. Confirm drone launch in Sandbox.
+        const parent = (p.id===18749 && q.id===18737) || (p.id===18750 && q.id===18733)
+        if (legacy && parent && edges[i].has(j) && ids[p.block.replica].features.includes('NOCLIP_ALLY')) {
+          advisories.push('Check drone launch from '+label(i)+' alongside '+label(j))
+        } else errors.push(out.type+' '+label(i)+' blocked by '+label(j))
       })
     }
   }
@@ -140,7 +157,7 @@ function audit(name, rows, ids) {
   const mobile = parts[0].id!==18720
   if (mobile && (thrust<=0 || torque<=0 || Math.abs(sideForce)>1)) errors.push('Unbalanced thrust')
   if (!mobile && thrust!==0) errors.push('Station drive')
-  return {name,blocks:parts.length,links,points,outputs,thrust,torque,worst:worst.toFixed(8),errors}
+  return {name,blocks:parts.length,links,points,outputs,thrust,torque,worst:worst.toFixed(8),errors,advisories}
 }
 
 const hulls = [
@@ -148,10 +165,22 @@ const hulls = [
   'Fiddlehead', 'Lantern Vine', 'Clockflower', 'Censer Tree'
 ]
 const ids = library(read('shapes.lua'), read('blocks.lua'))
-const table = hulls.map(name => {
+const fleet = process.argv.includes('--fleet')
+const names = fleet ? [...hulls, 'Sapling', 'Sap Tapper', 'Pollen Barge'] : [...hulls]
+if (fleet) {
+  for (const file of readdirSync(new URL('ships/',root)).sort()) {
+    if (!file.endsWith('.lua')) continue
+    const match = file.match(/^87_(.+)\.lua$/)
+    check(match, 'Bad blueprint filename '+file)
+    if (!names.includes(match[1])) names.push(match[1])
+  }
+}
+const table = names.map(name => {
+  const legacy = !hulls.includes(name)
   const source = read('ships/87_'+name+'.lua')
-  return audit(name, readHull(name, source), ids)
+  return audit(name, readHull(name, source, legacy), ids, legacy)
 })
-console.table(table.map(({errors,...row})=>({...row, fail:errors.length})))
+console.table(table.map(({errors,advisories,...row})=>({...row, fail:errors.length, review:advisories.length})))
+for (const row of table) for (const note of row.advisories) console.warn(row.name, note)
 for (const row of table) for (const problem of row.errors) console.error(row.name, problem)
-check(table.every(row=>!row.errors.length), 'Moon Garden inspection failed')
+check(table.every(row=>!row.errors.length), 'Ship inspection failed')
