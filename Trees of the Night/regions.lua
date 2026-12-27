@@ -5,7 +5,7 @@
   fleets = { { 87, { { 0, 4000 }, { 1, 800 } } } },
   fleetCount = { { 4, 8 }, { 3, 5 } },
   fleetFraction = 0.5,
-  fortress = { "87_Grove", "87_Old Growth" },
+  fortress = { "87_Grove", "87_Old Growth", "87_World Tree", "87_Bramble Tree", "87_Root Mat", "87_Thorn Mat", "87_Honeycomb Hive", "87_Stinging Hive", "87_Willow Canopy", "87_Briar Canopy", "87_Spore Spire", "87_Thistle Spire", "87_Hive Heart", "87_Root Ball", "87_Ring Grove", "87_Moon Wheel" },
   fortressCount = { 2, 4 },
   fortressRadius = { 500, 800 },
   ambient = { 0 },
