@@ -8,7 +8,7 @@ If the antlers bend inward, keep moving. Burr Trap has a grapple tucked under ea
 
 ## First flight
 
-Use the [usual install](../../README.md#install) from this branch. The eight new blueprints sit beside the existing ships. The Seedling remains the starter. The regional fortress list still names Grove and Old Growth.
+Use the [usual install](../../README.md#install) from this branch. The eight new blueprints sit beside the existing ships. The Seedling remains the starter. Since 27 December 2026 Censer Tree and Clockflower are on the regional fortress list with the other stations, so they also stand in the Trees' regions on their own.
 
 Start with **Dew Midge** against **Burr Trap**. Cross its open mouth once, then approach the same ship from behind. The useful question is how much warning the jaws give you before the grapple takes hold. Both lasers swivel, so a clean pass takes more than a change of angle.
 

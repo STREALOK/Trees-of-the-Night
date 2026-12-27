@@ -1,5 +1,7 @@
 # Trees of the Night
 
+> **Work in progress.** Ships, stations and numbers still change between updates.
+
 A sentient tree species with organic, crystalline ships, glowing in the dark. They are slow to anger and hard to move: they answer what comes too close, hold their ground, and grow back what they lose.
 
 ## New on 28 Nov 2026
